@@ -16,6 +16,14 @@ namespace Backend.Infrastructure.Repositories
             .Include(x => x.Persona)
             .FirstOrDefaultAsync(u => u.CorreoElectronico == correoElectronico, ct);
 
+        public async Task<Usuario?> GetByEmailForUpdateAsync(string correoElectronico, CancellationToken ct = default)
+         => await context.Usuario
+            .Include(x => x.Persona)
+            .FirstOrDefaultAsync(u => u.CorreoElectronico == correoElectronico, ct);
+
+        public async Task SaveChangesAsync(CancellationToken ct = default)
+            => await context.SaveChangesAsync(ct);
+
         public async Task<bool> EmailExistsAsync(string email, CancellationToken ct = default)
         => await context.Usuario.AsNoTracking().AnyAsync(u => u.CorreoElectronico == email, ct);
 

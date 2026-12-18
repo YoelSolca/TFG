@@ -14,6 +14,14 @@ public record LoginRequest(
     [Required] string Contrasenia);
 
 
+// Segundo paso del ingreso: el código de 6 dígitos que llegó por correo.
+public record VerifyCodeRequest(
+    [Required, EmailAddress] string CorreoElectronico,
+    [Required, RegularExpression(@"^\d{6}$", ErrorMessage = "El código tiene 6 dígitos.")] string Codigo);
+
+// Respuesta del primer paso: las credenciales son correctas, falta el código. Todavía no hay token.
+public record LoginChallengeResponse(bool RequiereCodigo, string CorreoEnmascarado, DateTime CodigoExpiraEn, DateTime ReenvioDisponibleEn);
+
 public static class ReglasContrasenia
 {
     public const string Patron = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,}$";

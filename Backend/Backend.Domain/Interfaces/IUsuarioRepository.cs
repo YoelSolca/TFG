@@ -5,6 +5,9 @@ namespace Backend.Domain.Interfaces
     public interface IUsuarioRepository
     {
         Task<Usuario?> GetByEmailAsync(string email, CancellationToken ct = default);
+        // Igual que GetByEmailAsync pero con seguimiento de cambios: el ingreso modifica intentos, bloqueo y código.
+        Task<Usuario?> GetByEmailForUpdateAsync(string email, CancellationToken ct = default);
+        Task SaveChangesAsync(CancellationToken ct = default);
         Task<bool> EmailExistsAsync(string email, CancellationToken ct = default);
         // True si la cuenta existe y está aprobada: se consulta en cada pedido para que suspender corte el acceso de inmediato.
         Task<bool> EstaHabilitadaAsync(int usuarioId, CancellationToken ct = default);

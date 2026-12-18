@@ -36,7 +36,11 @@ namespace Backend.Infrastructure
             services.AddScoped<IInformeRepository, InformeRepository>();
 
             services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
-            services.AddScoped<IEmailSender, SmtpEmailSender>();
+           
+            if (string.IsNullOrWhiteSpace(configuration[$"{EmailOptions.SectionName}:Host"]))
+                services.AddScoped<IEmailSender, LogEmailSender>();
+            else
+                services.AddScoped<IEmailSender, SmtpEmailSender>();
 
             services.Configure<AnthropicOptions>(configuration.GetSection(AnthropicOptions.SectionName));
             services.AddScoped<IInformeGenerador, ClaudeInformeGenerador>();

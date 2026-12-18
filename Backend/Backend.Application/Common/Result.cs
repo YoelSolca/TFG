@@ -31,5 +31,9 @@
         public const string AccountPending = "ACCOUNT_PENDING";
         public const string AccountRejected = "ACCOUNT_REJECTED";
         public const string AccountSuspended = "ACCOUNT_SUSPENDED";
+        public const string AccountLocked = "ACCOUNT_LOCKED";
+        public const string InvalidCode = "INVALID_CODE";
+        public const string CodeResendTooSoon = "CODE_RESEND_TOO_SOON";
+        public const string EmailFailed = "EMAIL_FAILED";
     }
 }

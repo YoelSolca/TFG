@@ -22,12 +22,11 @@ namespace Backend.Infrastructure.Data.Configurations
             builder.Property(u => u.FechaExpiracionTokenRestablecimiento);
             builder.Property(u => u.FechaRecuperacion);
 
-            builder.Property(u => u.SecretoDobleFactor)
-                .HasMaxLength(100);
-
-            builder.Property(u => u.DobleFactorHabilitado)
-                .IsRequired()
-                .HasDefaultValue(false);
+            // Segundo factor por correo y bloqueo por intentos fallidos.
+            builder.Property(u => u.CodigoHash).HasMaxLength(200);
+            builder.Property(u => u.CodigoExpiraEn);
+            builder.Property(u => u.IntentosFallidos).IsRequired().HasDefaultValue(0);
+            builder.Property(u => u.BloqueadoHasta);
 
             // Los enums se guardan como texto para que la base sea legible.
             builder.Property(u => u.Rol)

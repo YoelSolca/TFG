@@ -31,6 +31,22 @@ namespace Backend.Infrastructure.Email
             await EnviarAsync(correoDestino, "Solicitud de recuperación de contraseña", cuerpo.ToMessageBody(), ct);
         }
 
+        public async Task SendVerificationCodeAsync(string correoDestino, string nombre, string codigo, DateTime venceEl, CancellationToken ct = default)
+        {
+            var vencimiento = venceEl.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+            var html = (await LeerTextoAsync("VerificationCode.html", ct))
+                .Replace("{{nombre}}", WebUtility.HtmlEncode(nombre))
+                .Replace("{{codigo}}", codigo)
+                .Replace("{{vencimiento}}", vencimiento);
+
+            var cuerpo = new BodyBuilder { HtmlBody = html };
+            var logo = cuerpo.LinkedResources.Add("logo.png", await LeerBytesAsync("logo.png", ct), ContentType.Parse("image/png"));
+            logo.ContentId = LogoContentId;
+
+            await EnviarAsync(correoDestino, "Tu código de verificación", cuerpo.ToMessageBody(), ct);
+        }
+
         private static string Completar(string plantilla, string nombre, string enlace, string enlaceNuevo, string vencimiento)
             => plantilla
                 .Replace("{{nombre}}", nombre)

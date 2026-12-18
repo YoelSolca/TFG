@@ -15,15 +15,24 @@ namespace Backend.Api.Controllers
         public async Task<IActionResult> Login(LoginRequest request)
         {
             var result = await authService.LoginAsync(request);
-            if (result.IsSuccess) return Ok(result.Value);
-
-            // La contraseña era correcta pero la cuenta no está habilitada: no es un problema de credenciales (401), sino un 403.
-            var cuentaNoHabilitada = result.ErrorCode is ErrorCodes.AccountPending or ErrorCodes.AccountRejected or ErrorCodes.AccountSuspended;
-            return Problem(
-                detail: result.Error,
-                statusCode: cuentaNoHabilitada ? StatusCodes.Status403Forbidden : StatusCodes.Status401Unauthorized,
-                title: result.ErrorCode);
+            return result.IsSuccess ? Ok(result.Value) : Problem(detail: result.Error, statusCode: StatusDe(result.ErrorCode), title: result.ErrorCode);
         }
+
+        [HttpPost("verificar-codigo")]
+        public async Task<IActionResult> VerificarCodigo(VerifyCodeRequest request)
+        {
+            var result = await authService.VerifyCodeAsync(request);
+            return result.IsSuccess ? Ok(result.Value) : Problem(detail: result.Error, statusCode: StatusDe(result.ErrorCode), title: result.ErrorCode);
+        }
+
+        private static int StatusDe(string? errorCode) => errorCode switch
+        {
+            ErrorCodes.AccountPending or ErrorCodes.AccountRejected or ErrorCodes.AccountSuspended => StatusCodes.Status403Forbidden,
+            ErrorCodes.AccountLocked or ErrorCodes.CodeResendTooSoon => StatusCodes.Status429TooManyRequests,
+            ErrorCodes.InvalidCode => StatusCodes.Status400BadRequest,
+            ErrorCodes.EmailFailed => StatusCodes.Status503ServiceUnavailable,
+            _ => StatusCodes.Status401Unauthorized,
+        };
 
 
         [HttpPost("forgot-password")]

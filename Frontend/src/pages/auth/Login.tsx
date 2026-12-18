@@ -6,6 +6,8 @@ import PasswordField from "../../components/PasswordField";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import { login } from "../../actions/Auth.action";
 import { useAuth } from "../../App.tsx";
+import TwoFactor from "./TwoFactor";
+import type { CodigoPendiente, SesionIniciada } from "../../models/Auth.model";
 
 export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -14,6 +16,8 @@ export default function Login() {
     null,
   );
   const [loading, setLoading] = useState(false);
+  // Correo y contraseña ya validados: falta el código para iniciar la sesión.
+  const [pendiente, setPendiente] = useState<CodigoPendiente | null>(null);
   const navigate = useNavigate();
   const { signIn } = useAuth();
   const { state } = useLocation();
@@ -36,12 +40,8 @@ export default function Login() {
     setLoading(true);
     setTimeout(async () => {
       try {
-        // El servidor solo entrega el token a cuentas aprobadas: pendientes, rechazadas y suspendidas llegan al catch con su mensaje.
-        const res = await login(form.email, form.password);
-        setLoading(false);
-
-        signIn({ id: res.psicopedagogoId, name: res.psicopedagogoName, role: res.rol, token: res.token });
-        navigate(state?.from ?? "/", { replace: true });
+        // El código solo se envía a cuentas aprobadas: pendientes, rechazadas y suspendidas llegan al catch con su mensaje.
+        setPendiente(await login(form.email, form.password));
       } catch (error) {
         const datos = datosDelError(error);
         // Una solicitud pendiente no es un error: se espera la aprobación, así que se avisa en tono informativo.
@@ -54,6 +54,32 @@ export default function Login() {
       }
     }, 600);
   };
+
+  // Pedir otro código es repetir el primer paso con las mismas credenciales.
+  const reenviarCodigo = async () => setPendiente(await login(form.email, form.password));
+
+  const completarIngreso = (res: SesionIniciada) => {
+    signIn({ id: res.psicopedagogoId, name: res.psicopedagogoName, role: res.rol, token: res.token });
+    navigate(state?.from ?? "/", { replace: true });
+  };
+
+  const volver = (mensaje?: string) => {
+    setPendiente(null);
+    setForm((f) => ({ ...f, password: "" }));
+    if (mensaje) setAlert({ severity: "warning", message: mensaje });
+  };
+
+  if (pendiente) {
+    return (
+      <TwoFactor
+        correo={form.email}
+        pendiente={pendiente}
+        onVerified={completarIngreso}
+        onResend={reenviarCodigo}
+        onCancel={volver}
+      />
+    );
+  }
 
   return (
     <Box

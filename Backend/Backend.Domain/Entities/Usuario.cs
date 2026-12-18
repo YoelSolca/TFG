@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Backend.Domain.Common;
 
 namespace Backend.Domain.Entities
@@ -6,6 +8,11 @@ namespace Backend.Domain.Entities
     // que son los que conocen las reglas. Desde afuera se pueden leer, pero no asignar.
     public class Usuario
     {
+        public const int MaxIntentosFallidos = 5;
+        public static readonly TimeSpan DuracionDelBloqueo = TimeSpan.FromMinutes(15);
+        public static readonly TimeSpan VigenciaDelCodigo = TimeSpan.FromMinutes(5);
+        public static readonly TimeSpan EsperaParaReenviar = TimeSpan.FromSeconds(30);
+
         public int PersonaId { get; private set; }
         public Persona Persona { get; private set; } = null!;
         public string CorreoElectronico { get; private set; } = string.Empty;
@@ -14,8 +21,10 @@ namespace Backend.Domain.Entities
         public string? TokenRestablecimiento { get; private set; }
         public DateTime FechaExpiracionTokenRestablecimiento { get; private set; }
         public DateTime FechaRecuperacion { get; private set; }
-        public string? SecretoDobleFactor { get; private set; }
-        public bool DobleFactorHabilitado { get; private set; }
+        public string? CodigoHash { get; private set; }
+        public DateTime? CodigoExpiraEn { get; private set; }
+        public int IntentosFallidos { get; private set; }
+        public DateTime? BloqueadoHasta { get; private set; }
         public RolUsuario Rol { get; private set; }
         public EstadoCuenta Estado { get; private set; } = EstadoCuenta.Pendiente;
         public DateTime FechaSolicitud { get; private set; }
@@ -105,6 +114,93 @@ namespace Backend.Domain.Entities
         {
             TokenRestablecimiento = tokenHash;
             FechaExpiracionTokenRestablecimiento = expiracion;
+        }
+
+        // ---- Ingreso con doble factor ----
+
+        public bool EstaBloqueado(DateTime ahora) => BloqueadoHasta.HasValue && BloqueadoHasta.Value > ahora;
+
+        // Cuándo se puede pedir otro código (30 segundos después de haber enviado el anterior); null si no hay uno pendiente.
+        public DateTime? ReenvioDisponibleEn => CodigoExpiraEn?.Subtract(VigenciaDelCodigo).Add(EsperaParaReenviar);
+
+        public int MinutosDeBloqueoRestantes(DateTime ahora)
+            => BloqueadoHasta.HasValue ? Math.Max(1, (int)Math.Ceiling((BloqueadoHasta.Value - ahora).TotalMinutes)) : 0;
+
+        // Primer factor fallido. Al llegar al máximo, la cuenta se bloquea y el código que hubiera pendiente deja de servir.
+        public void RegistrarContraseniaIncorrecta(DateTime ahora)
+        {
+            if (EstaBloqueado(ahora))
+            {
+                return;
+            }
+
+            RegistrarFallo(ahora);
+        }
+
+        // Guarda un código nuevo (ya hasheado) que reemplaza al anterior. No se puede pedir con la cuenta bloqueada
+        // ni antes de que pasen 30 segundos desde el último envío.
+        public ResultadoDominio GenerarCodigo(string codigoHash, DateTime ahora)
+        {
+            if (EstaBloqueado(ahora))
+            {
+                return ResultadoDominio.Falla(MensajeDeBloqueo(ahora));
+            }
+
+            if (ReenvioDisponibleEn is { } disponible && ahora < disponible)
+            {
+                var segundos = (int)Math.Ceiling((disponible - ahora).TotalSeconds);
+                return ResultadoDominio.Falla($"Esperá {segundos} segundos para pedir un código nuevo.");
+            }
+
+            CodigoHash = codigoHash;
+            CodigoExpiraEn = ahora.Add(VigenciaDelCodigo);
+            return ResultadoDominio.Ok();
+        }
+
+        // Segundo factor. Si es correcto, el código se consume y se limpian los intentos: recién ahí el ingreso está completo.
+        // Un código vencido o inexistente no cuenta como intento (no hay nada que adivinar).
+        public ResultadoDominio VerificarCodigo(string codigoHash, DateTime ahora)
+        {
+            if (EstaBloqueado(ahora))
+            {
+                return ResultadoDominio.Falla(MensajeDeBloqueo(ahora));
+            }
+
+            if (CodigoHash is null || CodigoExpiraEn is null || CodigoExpiraEn <= ahora)
+            {
+                return ResultadoDominio.Falla("El código venció. Pedí uno nuevo.");
+            }
+
+            if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(CodigoHash), Encoding.UTF8.GetBytes(codigoHash)))
+            {
+                RegistrarFallo(ahora);
+                return ResultadoDominio.Falla(EstaBloqueado(ahora)
+                    ? $"Superaste el máximo de intentos. La cuenta quedó bloqueada por {DuracionDelBloqueo.TotalMinutes:0} minutos."
+                    : $"Código incorrecto. Te quedan {MaxIntentosFallidos - IntentosFallidos} intentos.");
+            }
+
+            CodigoHash = null;
+            CodigoExpiraEn = null;
+            IntentosFallidos = 0;
+            BloqueadoHasta = null;
+            return ResultadoDominio.Ok();
+        }
+
+        public string MensajeDeBloqueo(DateTime ahora)
+            => $"La cuenta está bloqueada temporalmente por demasiados intentos. Probá de nuevo en {MinutosDeBloqueoRestantes(ahora)} minutos.";
+
+        private void RegistrarFallo(DateTime ahora)
+        {
+            IntentosFallidos++;
+            if (IntentosFallidos < MaxIntentosFallidos)
+            {
+                return;
+            }
+
+            BloqueadoHasta = ahora.Add(DuracionDelBloqueo);
+            IntentosFallidos = 0;
+            CodigoHash = null;
+            CodigoExpiraEn = null;
         }
     }
 }
