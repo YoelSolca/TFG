@@ -22,3 +22,22 @@
   --breakpoint-lg: 1200px;
   --breakpoint-xl: 1536px;
 }
+
+/* Al imprimir o guardar como PDF se ocultan el menú, la barra superior y los botones. */
+@media print {
+  /* Sin margen de hoja el navegador no tiene dónde poner la fecha, la dirección ni el número de página. */
+  @page {
+    margin: 0;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* El margen lo da el contenido; "clone" lo repite en cada hoja si el informe ocupa más de una. */
+  main {
+    display: block !important;
+    padding: 15mm !important;
+    box-decoration-break: clone;
+  }
+}
