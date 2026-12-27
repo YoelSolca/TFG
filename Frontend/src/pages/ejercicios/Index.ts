@@ -1,6 +1,7 @@
 import ConectarPalabras from "./ConectarPalabras";
 import ImagenIgual from "./ImagenIgual";
 import Memorama from "./Memorama";
+import SumasYRestas from "./SumasYRestas";
 import { Juego } from "./Tipos";
 
 // Qué juego corresponde a cada ejercicio del catálogo (por su id). Los que no están acá todavía no tienen juego.
@@ -8,4 +9,5 @@ export const JUEGOS: Record<number, Juego> = {
   1: ImagenIgual, // Encontrá la imagen igual
   4: Memorama, // Memorama
   5: ConectarPalabras, // Conectar palabras
+  8: SumasYRestas, // Sumas y restas
 };
