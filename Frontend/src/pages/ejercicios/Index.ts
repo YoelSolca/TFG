@@ -1,6 +1,7 @@
 import ConectarPalabras from "./ConectarPalabras";
 import ImagenIgual from "./ImagenIgual";
 import Memorama from "./Memorama";
+import SeriesNumericas from "./SeriesNumericas";
 import SumasYRestas from "./SumasYRestas";
 import { Juego } from "./Tipos";
 
@@ -10,4 +11,5 @@ export const JUEGOS: Record<number, Juego> = {
   4: Memorama, // Memorama
   5: ConectarPalabras, // Conectar palabras
   8: SumasYRestas, // Sumas y restas
+  9: SeriesNumericas, // Series numéricas
 };
