@@ -1,3 +1,4 @@
+import ComprensionDeTexto from "./ComprensionDeTexto";
 import ConectarPalabras from "./ConectarPalabras";
 import ImagenIgual from "./ImagenIgual";
 import Memorama from "./Memorama";
@@ -14,6 +15,7 @@ export const JUEGOS: Record<number, Juego> = {
   2: SombrasYAnimales, // Sombras y animales
   4: Memorama, // Memorama
   5: ConectarPalabras, // Conectar palabras
+  6: ComprensionDeTexto, // Comprensión de texto
   8: SumasYRestas, // Sumas y restas
   9: SeriesNumericas, // Series numéricas
   11: RepetiLaSecuencia, // Repetí la secuencia
