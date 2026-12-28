@@ -1,8 +1,10 @@
-﻿using Backend.Application.Common;
+﻿using Backend.Api.Security;
+using Backend.Application.Common;
 using Backend.Application.DTO;
 using Backend.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Backend.Api.Controllers
 {
@@ -11,6 +13,7 @@ namespace Backend.Api.Controllers
     [Route("api/auth")]
     public class AuthController(IAuthService authService) : Controller
     {
+        [EnableRateLimiting(PoliticasLimite.Autenticacion)]
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest request)
         {
@@ -18,6 +21,7 @@ namespace Backend.Api.Controllers
             return result.IsSuccess ? Ok(result.Value) : Problem(detail: result.Error, statusCode: StatusDe(result.ErrorCode), title: result.ErrorCode);
         }
 
+        [EnableRateLimiting(PoliticasLimite.Autenticacion)]
         [HttpPost("verificar-codigo")]
         public async Task<IActionResult> VerificarCodigo(VerifyCodeRequest request)
         {
@@ -35,6 +39,7 @@ namespace Backend.Api.Controllers
         };
 
 
+        [EnableRateLimiting(PoliticasLimite.Recuperacion)]
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword([FromBody] string correoElectronico)
         {
@@ -43,6 +48,7 @@ namespace Backend.Api.Controllers
             return Ok(new { mensaje = "Si el correo está registrado, te enviamos un enlace para restablecer la contraseña." });
         }
 
+        [EnableRateLimiting(PoliticasLimite.Recuperacion)]
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword(ResetPassword resetPassword)
         {
