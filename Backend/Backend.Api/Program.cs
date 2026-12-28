@@ -1,3 +1,4 @@
+using Backend.Api.Middleware;
 using Backend.Api.Security;
 using Backend.Application;
 using Backend.Application.Interfaces;
@@ -11,11 +12,27 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Serilog;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 // Credenciales locales (SMTP, etc.): el archivo está en .gitignore, así que no se sube al repositorio.
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+builder.Host.UseSerilog((contexto, _, log) =>
+{
+    var archivo = contexto.Configuration.GetSection("Logs");
+    var carpeta = archivo["Carpeta"] ?? "logs";
+    var diasAConservar = archivo.GetValue("DiasAConservar", 14);
+    const string formato = "{Timestamp:yyyy-MM-dd HH:mm:ss} [{Level:u3}] {Message:lj}{NewLine}{Exception}";
+    log.ReadFrom.Configuration(contexto.Configuration)
+       .WriteTo.Console(outputTemplate: formato)
+       .WriteTo.File(
+           Path.Combine(contexto.HostingEnvironment.ContentRootPath, carpeta, "backend-.txt"),
+           outputTemplate: formato,
+           rollingInterval: RollingInterval.Day,
+           retainedFileCountLimit: diasAConservar);
+});
+
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
     ?? throw new InvalidOperationException("Missing 'Jwt' configuration section");
 // Add services to the container.
@@ -109,6 +126,9 @@ builder.Services.AddAuthorizationBuilder()
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+app.UseMiddleware<RegistroDePedidosMiddleware>();
+app.UseMiddleware<ManejoDeErroresMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -118,10 +138,6 @@ if (app.Environment.IsDevelopment())
         c.RoutePrefix = "swagger";
         c.DocumentTitle = "Documentación Backend";
     });
-}
-else
-{
-    app.UseExceptionHandler();
 }
 
 app.UseHttpsRedirection();
