@@ -15,3 +15,6 @@
 
 # Configuracion local con credenciales (SMTP, etc.): no se sube al repositorio
 /Backend.Api/appsettings.Local.json
+
+# Logs del backend (pueden incluir ids y datos de uso): no se suben al repositorio
+/Backend.Api/logs/

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tu código de verificación</title>
+</head>
+
+<body style="margin:0; padding:0; background-color:#ffffff;
+             font-family:Arial,Helvetica,sans-serif; color:#24292f;">
+
+  <table role="presentation" width="100%" cellpadding="0"
+         cellspacing="0" border="0" style="background:#ffffff;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+
+        <table role="presentation" width="100%" cellpadding="0"
+               cellspacing="0" border="0"
+               style="max-width:600px;">
+
+          <!-- Logo -->
+          <tr>
+            <td align="center" style="padding:0 0 20px;">
+              <table role="presentation" cellpadding="0" cellspacing="0"
+                     border="0">
+                <tr>
+                  <td align="center" valign="middle"
+                      width="48" height="48"
+                      style="width:48px;height:48px;
+                             background-color:#2563eb;
+                             border-radius:50%;">
+                    <img
+                      src="cid:logo-psico"
+                      width="34"
+                      height="34"
+                      alt="Logo"
+                      style="display:block;width:34px;height:34px;border:0;"
+                    >
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Título -->
+          <tr>
+            <td align="center"
+                style="padding:0 0 20px;font-size:23px;
+                       line-height:30px;font-weight:400;color:#24292f;">
+              Tu código de verificación
+            </td>
+          </tr>
+
+          <!-- Contenido -->
+          <tr>
+            <td style="border:1px solid #d8dee4;border-radius:6px;
+                       padding:24px 20px;background-color:#ffffff;">
+
+              <p style="margin:12px 0;font-size:14px;
+                        line-height:22px;color:#24292f;">
+                Hola {{nombre}},
+              </p>
+
+              <p style="margin:12px 0;font-size:14px;
+                        line-height:22px;color:#24292f;">
+                Usá este código para completar tu ingreso:
+              </p>
+
+              <!-- Código -->
+              <p style="margin:22px 0;text-align:center;font-size:34px;
+                        line-height:40px;font-weight:bold;
+                        letter-spacing:8px;color:#2563eb;">
+                {{codigo}}
+              </p>
+
+              <p style="margin:16px 0;font-size:14px;
+                        line-height:22px;color:#24292f;">
+                El código vence a las {{vencimiento}} (5 minutos).
+              </p>
+
+              <p style="margin:16px 0;font-size:14px;
+                        line-height:22px;color:#24292f;">
+                Si no intentaste ingresar, ignorá este correo y cambiá tu
+                contraseña: alguien podría conocerla. Nunca compartas este
+                código con nadie.
+              </p>
+
+              <p style="margin:16px 0 0;font-size:14px;
+                        line-height:22px;color:#24292f;">
+                Gracias,<br>
+                El equipo de soporte
+              </p>
+
+            </td>
+          </tr>
+
+          <!-- Pie -->
+          <tr>
+            <td align="center"
+                style="padding:28px 20px 0;font-size:12px;
+                       line-height:20px;color:#656d76;">
+              Recibís este correo electrónico porque se intentó ingresar
+              a tu cuenta.
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

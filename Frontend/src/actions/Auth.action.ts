@@ -13,6 +13,19 @@ export const login = async (CorreoElectronico: string, Contrasenia: string) => {
   }
 };
 
+export const verificarCodigo = async (CorreoElectronico: string, Codigo: string) => {
+  try {
+    const response = await backendApiLogin().post("/api/auth/verificar-codigo", {
+      CorreoElectronico,
+      Codigo,
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error al verificar el código:", error);
+    throw error;
+  }
+};
+
 export const solicitarRecuperacion = async (correoElectronico: string) => {
   try {
     const response = await backendApiLogin().post("/api/auth/forgot-password", JSON.stringify(correoElectronico));
