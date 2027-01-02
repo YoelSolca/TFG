@@ -37,25 +37,18 @@ https://github.com/user-attachments/assets/e99dc6d7-56b4-404a-b06d-9cc58abfd140
 ### Psicopedagogo
 - **Registro** con datos personales y matrícula profesional. La cuenta queda pendiente hasta que la aprueba el administrador.
 - **Ingreso** con correo y contraseña. Las cuentas pendientes, rechazadas o suspendidas no pueden ingresar al sistema.
+- **Verificación en dos pasos por correo**: después del correo y la contraseña, se envía un código de 6 dígitos al correo registrado, con vencimiento a los 5 minutos y reenvío disponible pasados 30 segundos.
+- **Bloqueo temporal de la cuenta** durante 15 minutos después de 5 intentos fallidos de ingreso (de contraseña o de código).
 - **Recuperación de contraseña** mediante un enlace enviado por correo, que vence a las 24 horas.
 - **Página principal** con un resumen de pacientes activos, sesiones, ejercicios realizados e informes generados.
 - **Pacientes**: alta, edición, objetivos de la intervención, tipos de dificultad, historial y evolución.
-- **Sesiones**: planificación con ejercicios interactivos (atención, memoria, lectoescritura y cálculo), realización y registro de resultados y observaciones.
+- **Sesiones**: planificación con ejercicios interactivos (atención, memoria, lectoescritura y cálculo), realización y registro de resultados y observaciones. Hay un juego para cada ejercicio del catálogo.
 - **Informes con IA**: a partir de las sesiones y observaciones de un período, Claude genera un informe conceptual con avances, dificultades y áreas que requieren mayor atención.
 - **Perfil**: datos personales, imagen y cambio de contraseña.
 
 ### Administrador
 - Revisión de las **solicitudes de registro** (pendientes, aprobadas, rechazadas y suspendidas).
 - **Aprobación, rechazo, suspensión y reactivación** de cuentas, con registro del motivo y del historial de cambios de estado.
-
----
-
-## En desarrollo
-
-Funciones de seguridad previstas que todavía no están implementadas en esta versión del prototipo:
-
-- **Verificación en dos pasos por correo**: después del correo y la contraseña, se enviaría un código de 6 dígitos al correo registrado, con vencimiento a los 5 minutos y reenvío disponible pasados 30 segundos.
-- **Bloqueo temporal de la cuenta** durante 15 minutos después de 5 intentos fallidos de ingreso.
 
 ---
 
@@ -66,7 +59,7 @@ Funciones de seguridad previstas que todavía no están implementadas en esta ve
 | Frontend | React 19, TypeScript, Vite, Material UI (MUI), Tailwind CSS, Axios |
 | Backend | .NET 10 (C#), ASP.NET Core Web API, arquitectura limpia, Entity Framework Core |
 | Base de datos | SQL Server |
-| Seguridad | JWT, contraseñas con bcrypt, bloqueo de cuentas suspendidas o rechazadas, HTTPS |
+| Seguridad | JWT, contraseñas con bcrypt, verificación en dos pasos por correo, bloqueo temporal tras intentos fallidos, bloqueo de cuentas suspendidas o rechazadas, HTTPS |
 | Correo | SMTP con MailKit |
 | Inteligencia artificial | Claude Sonnet 5.5 (API de Anthropic) |
 | Gestión | Git |
@@ -107,7 +100,7 @@ El backend sigue los principios de **arquitectura limpia**: el dominio no depend
 - Conexión a internet: las imágenes de los juegos se cargan desde GitHub Pages.
 - **Opcionales** (el sistema arranca sin ellas, pero esas funciones no andan):
   - Una clave de la [API de Anthropic](https://console.anthropic.com/), necesaria para generar los informes con IA.
-  - Una cuenta de correo con acceso SMTP, necesaria para enviar los enlaces de recuperación de contraseña (por ejemplo, Gmail con una [contraseña de aplicación](https://support.google.com/accounts/answer/185833)).
+  - Una cuenta de correo con acceso SMTP, necesaria para enviar los códigos de verificación del ingreso y los enlaces de recuperación de contraseña (por ejemplo, Gmail con una [contraseña de aplicación](https://support.google.com/accounts/answer/185833)).
 
 ---
 
@@ -148,7 +141,7 @@ Crear el archivo `Backend/Backend.Api/appsettings.Local.json`. Este archivo **no
 ```
 
 > En `Server=` poné el nombre de tu instancia de SQL Server (por ejemplo `localhost\SQLEXPRESS` o `(localdb)\MSSQLLocalDB`).
-> Las secciones `Anthropic` y `Email` pueden omitirse si solo querés probar el resto del sistema.
+> Las secciones `Anthropic` y `Email` pueden omitirse si solo querés probar el resto del sistema. Sin la sección `Email`, el código de verificación del ingreso no se envía por correo: aparece escrito en la consola del backend.
 
 ### 3. Crear la base de datos
 
@@ -201,6 +194,8 @@ La aplicación queda disponible en `http://localhost:5173`.
 |---|---|---|
 | Administrador | admin@demo.com | Admin1234! |
 | Psicopedagogo | psico@demo.com | Demo1234! |
+
+Al ingresar, el sistema pide el código de verificación de 6 dígitos. Con las cuentas de prueba no hay correo al que enviarlo, así que se copia desde la consola del backend (con `Email` sin configurar) y se pega en la pantalla de verificación.
 
 ---
 

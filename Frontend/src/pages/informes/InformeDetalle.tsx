@@ -36,16 +36,26 @@ export default function InformeDetalle() {
         ? "Volver a los informes del paciente"
         : "Volver a informes";
 
+  // Se usa la impresión del navegador, donde se elige "Guardar como PDF"; el título de la página es el nombre sugerido del archivo.
+  const descargarPdf = () => {
+    const titulo = document.title;
+    document.title = `Informe ${informe!.nombre} ${informe!.apellido} ${dayjs(informe!.periodoHasta).format("DD-MM-YYYY")}`;
+    window.print();
+    document.title = titulo;
+  };
+
   return (
     <>
-      <BackButton to={backTo}>{backLabel}</BackButton>
+      <Box className="no-print">
+        <BackButton to={backTo}>{backLabel}</BackButton>
+      </Box>
 
       {error && <Alert severity="error">No encontramos este informe.</Alert>}
 
       {informe && (
         <Card className="p-8 flex flex-col gap-5">
           <Stack direction="row" useFlexGap className="no-print gap-3 flex-wrap justify-end">
-            <Button variant="outlined" startIcon={<DownloadIcon />}>
+            <Button variant="outlined" startIcon={<DownloadIcon />} onClick={descargarPdf}>
               Descargar PDF
             </Button>
           </Stack>

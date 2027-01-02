@@ -1,7 +1,9 @@
+using Backend.Api.Security;
 using Backend.Application.Common;
 using Backend.Application.DTO;
 using Backend.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Backend.Api.Controllers
 {
@@ -28,6 +30,7 @@ namespace Backend.Api.Controllers
             return result.IsSuccess ? Ok(result.Value) : ToError(result.Error, result.ErrorCode);
         }
 
+        [EnableRateLimiting(PoliticasLimite.Informes)]
         [HttpPost("~/api/pacientes/{pacienteId:int}/informes")]
         [ProducesResponseType<InformeDto>(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
